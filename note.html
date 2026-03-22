@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CanhDang Workspace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  
+  <style>
+    :root {
+      --primary: #ff8c6b;
+      --secondary: #8371fd;
+      --dark: #151111;
+      --light: #f4f7f6;
+      --gray: #bbb;
+      --danger: #ff4d4d;
+      --warning: #ffc107;
+      /* iOS 26 Glass Effects */
+            --glass: rgba(255, 255, 255, 0.45);
+            --glass-bright: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --ios-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+            --inner-glow: inset 0 0 15px rgba(255, 255, 255, 0.5);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Poppins", sans-serif; background-color: var(--light); display: flex; height: 100vh; overflow: hidden; }
+    /* CSS cho Tab Quản lý tiền */
+    /* --- UPGRADED MONEY SUMMARY --- */
+        .money-summary { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+            gap: 1.5rem; 
+            margin-bottom: 3rem; 
+        }
+
+        .summary-card { 
+            position: relative;
+            padding: 2rem; 
+            border-radius: 3.5rem; /* iOS 26 Squircle */
+            background: var(--glass); 
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1.5px solid var(--glass-border);
+            box-shadow: var(--ios-shadow), var(--inner-glow);
+            text-align: left; 
+            transition: all 0.5s cubic-bezier(0.2, 1, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: var(--glass-bright);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.06);
+        }
+
+        .summary-card h3 { 
+            font-size: 0.8rem; 
+            color: var(--gray); 
+            margin-bottom: 0.8rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            font-weight: 700;
+        }
+
+        .summary-card p { 
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card .trend {
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Specific Status Colors */
+        .summary-card.balance p { color: var(--dark); }
+        .summary-card.income p { color: var(--success); }
+        .summary-card.expense p { color: var(--danger); }
+        
+        .summary-card.balance::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(131, 113, 253, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* --- UPGRADED TRANSACTION ITEMS --- */
+        .transaction-section {
+            background: var(--glass);
+            padding: 2.5rem;
+            border-radius: 4rem;
+            border: 1.5px solid var(--glass-border);
+            backdrop-filter: blur(40px);
+            box-shadow: var(--ios-shadow);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            letter-spacing: -1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: rgba(255, 255, 255, 0.3); 
+            padding: 1.2rem 1.8rem; 
+            border-radius: 2.2rem; 
+            margin-bottom: 1rem; 
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .transaction-item:hover { 
+            background: white; 
+            transform: scale(1.02) translateX(10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+        }
+
+        .trans-main { display: flex; align-items: center; gap: 1.2rem; }
+
+        /* Status Orbs */
+        .status-orb {
+            width: 12px; height: 12px; border-radius: 50%;
+            position: relative;
+        }
+        .income .status-orb { background: var(--success); box-shadow: 0 0 15px var(--success); }
+        .expense .status-orb { background: var(--danger); box-shadow: 0 0 15px var(--danger); }
+
+        .trans-info h4 { 
+            margin-bottom: 0.1rem; 
+            color: var(--dark); 
+            font-size: 1.05rem; 
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .trans-info span { font-size: 0.75rem; color: var(--gray); font-weight: 500; }
+
+        .trans-amount { 
+            font-weight: 800; 
+            font-size: 1.2rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 1.2rem; 
+            letter-spacing: -0.5px;
+        }
+
+        .trans-amount.income { color: var(--success); }
+        .trans-amount.expense { color: var(--dark); }
+
+        .delete-trans-btn { 
+            background: rgba(255, 59, 48, 0.1); 
+            border: none; 
+            color: var(--danger); 
+            cursor: pointer; 
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s; 
+            opacity: 0.2;
+        }
+
+        .transaction-item:hover .delete-trans-btn { opacity: 1; }
+        .delete-trans-btn:hover { background: var(--danger); color: white; transform: rotate(90deg); }
+
+        @media (max-width: 600px) {
+            body { padding: 1rem; }
+            .money-summary { grid-template-columns: 1fr; }
+            .transaction-section { padding: 1.5rem; border-radius: 3rem; }
+            .trans-amount { font-size: 1rem; }
+            .delete-trans-btn { opacity: 1; }
+        }
+
+    /* --- SIDEBAR --- */
+    .sidebar { width: 250px; background: white; padding: 2rem 1rem; display: flex; flex-direction: column; box-shadow: 2px 0 10px rgba(0,0,0,0.05); z-index: 10; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: 600; margin-bottom: 3rem; color: var(--dark); }
+    .nav-item { padding: 1rem; border-radius: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 15px; color: var(--gray); transition: 0.3s; margin-bottom: 0.5rem; font-weight: 500; }
+    .nav-item:hover, .nav-item.active { background: var(--primary); color: white; }
+    .nav-item.active { box-shadow: 0 4px 10px rgba(255, 140, 107, 0.4); }
+    .user-info { margin-top: auto; padding-top: 1rem; border-top: 1px solid #eee; }
+
+    /* --- MAIN CONTENT --- */
+    .main-content { flex: 1; padding: 2rem; overflow-y: auto; position: relative; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .add-btn { background: var(--secondary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 0.8rem; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: 0.3s; box-shadow: 0 4px 10px rgba(131, 113, 253, 0.3); }
+    .add-btn:hover { background: var(--dark); transform: translateY(-2px); }
+
+    /* TABS */
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* CARDS */
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card { background: white; padding: 1.5rem; border-radius: 1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.05); cursor: pointer; transition: 0.3s; position: relative; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .card-tag { display: inline-block; padding: 0.3rem 0.8rem; background: #e0e7ff; color: var(--secondary); border-radius: 2rem; font-size: 0.75rem; font-weight: 600; margin-bottom: 1rem; width: fit-content; }
+    .card-title { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--dark); }
+    .card-content { color: #666; font-size: 0.9rem; margin-bottom: 1.5rem; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .card-actions { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #eee; padding-top: 1rem; }
+    .icon-btn { background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--gray); transition: 0.3s; }
+    .icon-btn:hover { color: var(--dark); transform: scale(1.1); }
+    .icon-btn.star.active { color: var(--warning); }
+    .icon-btn.trash:hover { color: var(--danger); }
+    .icon-btn.restore:hover { color: #28a745; }
+
+    /* --- POPUP (MODAL) --- */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s ease; z-index: 100; }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-content { background: white; width: 100%; max-width: 500px; padding: 2rem; border-radius: 1.5rem; transform: scale(0.8); transition: 0.3s ease; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-overlay.active .modal-content { transform: scale(1); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray); }
+    
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #555; }
+    .form-control { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 0.8rem; font-family: inherit; outline: none; transition: 0.3s; }
+    .form-control:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(131, 113, 253, 0.1); }
+    .save-btn { width: 100%; background: var(--dark); color: white; padding: 1rem; border: none; border-radius: 0.8rem; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.3s; }
+    .save-btn:hover { background: var(--secondary); }
+    /* CSS cho Profile Tab */
+    .profile-container { display: flex; justify-content: center; margin-top: 2rem; }
+    .profile-card { background: white; padding: 3rem 2rem; border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 450px; text-align: center; }
+    .profile-avatar { width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: 600; margin: 0 auto 1rem; box-shadow: 0 10px 20px rgba(255, 140, 107, 0.3); text-transform: uppercase; }
+    .profile-card input:disabled { background: #f0f2f5; cursor: not-allowed; color: #888; border-color: #eee; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; padding: 1rem; flex-direction: row; justify-content: space-between; overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+      .logo, .user-info { display: none; }
+      .nav-item { margin-bottom: 0; padding: 0.8rem; border-radius: 2rem; }
+      .nav-item span { display: none; } /* Chỉ hiện icon trên mobile */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Điều Hướng -->
+  <aside class="sidebar">
+    <div class="logo"><i class="fa-solid fa-layer-group"></i> CanhDang</div>
+    <div class="nav-item active" data-target="tab-notes"><i class="fa-regular fa-note-sticky"></i> <span>Ghi chú</span></div>
+    <div class="nav-item" data-target="tab-money"><i class="fa-solid fa-wallet"></i> <span>Quản lý tiền</span></div>
+    <div class="nav-item" data-target="tab-favorites"><i class="fa-regular fa-star"></i> <span>Yêu thích</span></div>
+    <div class="nav-item" data-target="tab-trash"><i class="fa-solid fa-trash-can"></i> <span>Thùng rác</span></div>
+    <div class="nav-item" data-target="tab-profile"><i class="fa-solid fa-user"></i> <span>Tài khoản</span></div>
+    
+    <div class="user-info">
+      
+    </div>
+  </aside>
+
+  <!-- Nội dung chính -->
+  <main class="main-content">
+    
+    <!-- TAB 1: Ghi chú -->
+    <div id="tab-notes" class="tab-content active">
+      <div class="header">
+        <h2>Ghi chú của bạn</h2>
+        <button class="add-btn" onclick="openNoteModal()"><i class="fa-solid fa-plus"></i> Tạo mới</button>
+      </div>
+      <div class="grid-container" id="notesContainer">
+        <!-- JS Render -->
+      </div>
+    </div>
+
+    <!-- TAB 2: Quản lý tiền (Demo cấu trúc) -->
+    <!-- TAB 2: Quản lý tiền -->
+    <div id="tab-money" class="tab-content">
+      <div class="header">
+        <h2>Quản lý chi tiêu</h2>
+        <button class="add-btn" onclick="openMoneyModal()"><i class="fa-solid fa-plus"></i> Thêm giao dịch</button>
+      </div>
+
+      <!-- Thống kê -->
+      <div class="money-summary">
+        <div class="summary-card balance">
+          <h3>Số dư hiện tại</h3>
+          <p id="totalBalance">0 đ</p>
+        </div>
+        <div class="summary-card income">
+          <h3>Tổng thu</h3>
+          <p id="totalIncome">0 đ</p>
+        </div>
+        <div class="summary-card expense">
+          <h3>Tổng chi</h3>
+          <p id="totalExpense">0 đ</p>
+        </div>
+      </div>
+
+      <!-- Danh sách giao dịch -->
+      <div class="transactions-list" id="transactionsContainer">
+        <!-- JS Render -->
+      </div>
+    </div>
+
+    <!-- TAB 3: Yêu thích -->
+    <div id="tab-favorites" class="tab-content">
+      <div class="header"><h2>Ghi chú Yêu thích</h2></div>
+      <div class="grid-container" id="favoritesContainer"></div>
+    </div>
+
+    <!-- TAB 4: Thùng rác -->
+    <div id="tab-trash" class="tab-content">
+      <div class="header"><h2>Thùng rác</h2></div>
+      <p style="font-size: 0.85rem; color: #888; margin-bottom: 1rem;">*Ghi chú ở đây có thể được khôi phục hoặc xóa vĩnh viễn.</p>
+      <div class="grid-container" id="trashContainer"></div>
+    </div>
+    <!-- TAB 5: Profile -->
+    <div id="tab-profile" class="tab-content">
+      <div class="header">
+        <h2>Hồ sơ của bạn</h2>
+      </div>
+      <div class="profile-container">
+        <div class="profile-card">
+          <div class="profile-avatar" id="profileAvatar">U</div>
+          <h3 id="profileDisplayName" style="margin-bottom: 2rem; color: var(--dark);">Đang tải...</h3>
+          
+          <form id="profileForm">
+            <div class="form-group" style="text-align: left;">
+              <label>Email đăng nhập (Không thể thay đổi)</label>
+              <input type="email" id="profileEmail" class="form-control" readonly disabled>
+            </div>
+            <div class="form-group" style="text-align: left;">
+              <label>Tên hiển thị</label>
+              <input type="text" id="profileName" class="form-control" placeholder="Nhập tên của bạn..." required>
+            </div>
+            <button type="submit" class="save-btn" style="margin-top: 1rem;">Cập nhật hồ sơ</button>
+            <!-- Thêm thanh ngang ngăn cách cho đẹp -->
+          <hr style="margin: 2rem 0; border: none; border-top: 1px dashed #ccc;">
+          
+          <h4 style="margin-bottom: 1.5rem; color: var(--danger); text-align: left;">Đổi mật khẩu</h4>
+          <form id="passwordForm">
+            <div class="form-group" style="text-align: left;">
+              <label>Mật khẩu mới</label>
+              <input type="password" id="newPassword" class="form-control" placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)" required minlength="6">
+            </div>
+            <div class="form-group" style="text-align: left;">
+              <label>Xác nhận mật khẩu mới</label>
+              <input type="password" id="confirmPassword" class="form-control" placeholder="Nhập lại mật khẩu mới..." required minlength="6">
+            </div>
+            <button type="submit" class="save-btn" style="background: var(--danger); margin-top: 0.5rem;">Cập nhật mật khẩu</button>
+          </form>
+          </form>
+          <button id="logoutBtn" class="save-btn" style="background: var(--dark); margin-top: 2.5rem; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất khỏi thiết bị
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- POPUP: Tạo / Sửa Ghi Chú -->
+  <div class="modal-overlay" id="noteModalOverlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Tạo Ghi Chú</h3>
+        <button class="close-modal" onclick="closeNoteModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="noteForm">
+        <!-- Hidden input để biết là đang sửa hay tạo mới -->
+        <input type="hidden" id="editNoteId" value="">
+        
+        <div class="form-group">
+          <label>Phân loại (Tag)</label>
+          <input type="text" id="noteTag" class="form-control" placeholder="VD: Công việc, Học tập..." required>
+        </div>
+        <div class="form-group">
+          <label>Tiêu đề</label>
+          <input type="text" id="noteTitle" class="form-control" placeholder="Nhập tiêu đề..." required>
+        </div>
+        <div class="form-group">
+          <label>Nội dung</label>
+          <textarea id="noteContent" class="form-control" rows="5" placeholder="Bạn đang nghĩ gì?..." required></textarea>
+        </div>
+        <button type="submit" class="save-btn">Lưu Ghi Chú</button>
+      </form>
+    </div>
+  </div>
+  <!-- POPUP: Thêm giao dịch -->
+  <div class="modal-overlay" id="moneyModalOverlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Thêm Giao Dịch</h3>
+        <button class="close-modal" onclick="closeMoneyModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="moneyForm">
+        <div class="form-group">
+          <label>Loại giao dịch</label>
+          <select id="transType" class="form-control" required>
+            <option value="expense">Khoản Chi (Bớt tiền)</option>
+            <option value="income">Khoản Thu (Thêm tiền)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Số tiền (VNĐ)</label>
+          <input type="number" id="transAmount" class="form-control" placeholder="VD: 50000" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>Ghi chú</label>
+          <input type="text" id="transNote" class="form-control" placeholder="VD: Ăn sáng, Đổ xăng, Lương..." required>
+        </div>
+        <button type="submit" class="save-btn">Lưu Giao Dịch</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="note.js"></script>
+  <script>
+    // 1. Xử lý UI cơ bản (Chuyển Tab)
+    const navItems = document.querySelectorAll('.nav-item');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(n => n.classList.remove('active'));
+        tabContents.forEach(t => t.classList.remove('active'));
+        
+        item.classList.add('active');
+        document.getElementById(item.getAttribute('data-target')).classList.add('active');
+      });
+    });
+
+    // 2. Logic Popup Ghi Chú
+    const noteModalOverlay = document.getElementById('noteModalOverlay');
+    const noteForm = document.getElementById('noteForm');
+
+    window.openNoteModal = function(id = '', tag = '', title = '', content = '') {
+      document.getElementById('editNoteId').value = id;
+      document.getElementById('noteTag').value = tag;
+      document.getElementById('noteTitle').value = title;
+      document.getElementById('noteContent').value = content;
+      document.getElementById('modalTitle').innerText = id ? "Chỉnh sửa ghi chú" : "Tạo ghi chú";
+      noteModalOverlay.classList.add('active');
+    };
+
+    window.closeNoteModal = function() {
+      noteModalOverlay.classList.remove('active');
+      noteForm.reset();
+    };
+
+    noteModalOverlay.addEventListener('click', (e) => {
+      if (e.target === noteModalOverlay) window.closeNoteModal();
+    });
+
+    // 3. Logic Popup Quản Lý Tiền
+    const moneyModalOverlay = document.getElementById('moneyModalOverlay');
+    const moneyForm = document.getElementById('moneyForm');
+
+    window.openMoneyModal = function() {
+      moneyModalOverlay.classList.add('active');
+    };
+
+    window.closeMoneyModal = function() {
+      moneyModalOverlay.classList.remove('active');
+      moneyForm.reset();
+    };
+
+    moneyModalOverlay.addEventListener('click', (e) => {
+      if (e.target === moneyModalOverlay) window.closeMoneyModal();
+    });
+  </script>
+</body>
+</html>
